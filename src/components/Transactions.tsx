@@ -1,9 +1,27 @@
 import { useTransactionStore } from '../store/useTransactionStore';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 export function Transactions() {
 	const { transactions } = useTransactionStore();
+
+	const [filteredTransactions, setFilteredTransactions] =
+		useState(transactions);
+
+	const debounce = callback => {
+		let timer;
+		return e => {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				callback(
+					transactions.filter(tr =>
+						tr.amount.toString().includes(e.target.value)
+					)
+				);
+			}, 1000);
+		};
+	};
+
 	// parent container which has to has scroll
 	const parentRef = useRef<HTMLDivElement>(null);
 
@@ -11,7 +29,7 @@ export function Transactions() {
 	const OVERSCAN = 5;
 
 	const rowVirtualizer = useVirtualizer({
-		count: transactions.length,
+		count: filteredTransactions.length,
 		getScrollElement: () => parentRef.current,
 		estimateSize: () => ITEM_SIZE, //size of one item
 		overscan: OVERSCAN, // how many rows render outside of visible zone
@@ -29,9 +47,15 @@ export function Transactions() {
 
 	return (
 		<>
-			<h1>Transactions {transactions.length}</h1>
+			<h1>Transactions {filteredTransactions.length}</h1>
 			<button onClick={() => rowVirtualizer.scrollToEnd()}>END</button>
 			<button onClick={() => rowVirtualizer.scrollToIndex(0)}>TOP</button>
+			<label htmlFor='search'>Search:</label>
+			<input
+				type='text'
+				id='search'
+				onChange={debounce(e => setFilteredTransactions(e))}
+			/>
 			Transactions: {startRange} - {endRange}
 			<div
 				ref={parentRef}
@@ -50,7 +74,7 @@ export function Transactions() {
 					}}
 				>
 					{rowVirtualizer.getVirtualItems().map(virtualRow => {
-						const tr = transactions[virtualRow.index];
+						const tr = filteredTransactions[virtualRow.index];
 
 						return (
 							<div
