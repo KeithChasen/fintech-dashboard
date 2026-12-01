@@ -21,6 +21,9 @@ export function Navbar() {
 			<NavLink className='nav-link' style={navLinkStyles} to='/'>
 				Transactions
 			</NavLink>
+			<NavLink className='nav-link' style={navLinkStyles} to='/transactions'>
+				Transactions List
+			</NavLink>
 			<NavLink className='nav-link' style={navLinkStyles} to='/create'>
 				Create Payment
 			</NavLink>
